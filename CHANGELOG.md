@@ -2,7 +2,7 @@
 
 Les dates sont celles de la publication sur GitHub. Le détail session par session est dans [docs/TODO.md](docs/TODO.md), la référence fonctionnelle dans le [cahier des charges](docs/CAHIER-DES-CHARGES.md).
 
-## 1.1.1 (à publier)
+## 1.1.1 (3 décembre 2026)
 
 ### Corrigé
 
