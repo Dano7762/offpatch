@@ -1,6 +1,6 @@
 # OffPatch : cahier des charges
 
-Version 1.43 du 24 octobre 2026.
+Version 1.44 du 3 décembre 2026.
 
 ## 1. Contexte
 
@@ -214,7 +214,7 @@ Pour chaque cible et chaque catégorie : les recherches à envoyer au catalogue,
 ```json
 {
   "schemaVersion": 1,
-  "monthsToSearch": 2,
+  "monthsToSearch": 3,
   "checkpointUbr": { "KB5043080": 1742 },
   "targets": {
     "win11-x64": [
@@ -237,7 +237,7 @@ Pour chaque cible et chaque catégorie : les recherches à envoyer au catalogue,
 ```
 
 - `searches` : une recherche par version, le catalogue s'arrêtant à 25 lignes par page (R-01) ; les pages suivantes sont demandées par la pagination (7.1, R-11).
-- `{month}` est remplacé par le mois au format `AAAA-MM`, pour chacun des `monthsToSearch` derniers mois (2 : le mois courant et le précédent).
+- `{month}` est remplacé par le mois au format `AAAA-MM`, pour chacun des `monthsToSearch` derniers mois (3 : le mois courant et les deux précédents ; Microsoft ne publie pas de cumulative .NET tous les mois, et avant le Patch Tuesday le mois courant est encore vide, R-01).
 - `pick`, règle de sélection parmi les titres retenus :
   - `highestUbr` (cumulatives Windows 11) : regroupement par KB, puis KB dont l'UBR, dernier nombre du titre, est le plus élevé ; une seule copie des fichiers par architecture, quelle que soit la version citée dans le titre (R-01) ;
   - `highestUbrFromReleaseInformation` (cumulative Windows 10) : même règle, l'UBR étant tiré de la correspondance KB → build de la page release-information (`downloadPages.windows10ReleaseInformation`, 6.1). La page est lue une fois par mise à jour du dépôt, ligne par ligne de ses tableaux (cellule de build `19045.<UBR>`, lien `KB<n>`), en ne gardant que la build de base donnée par le champ `releaseInformationBuild` de l'entrée (19045) : la page couvre aussi d'autres builds, dont 19044 (LTSC) avec les mêmes KB. Si aucun KB candidat n'y figure, ou si la page est inaccessible ou non reconnue, repli sur `latestMonth`, avec un avertissement, et l'UBR reste inconnu (R-01) ;
@@ -782,3 +782,4 @@ Matrice de traçabilité (bilan de phase 0) : une ligne par catégorie. Une case
 - 1.41 (22 octobre 2026) : préparation d'un support (7.4), précisions de mise en œuvre sans changement de périmètre : `Lancer-OffPatch.cmd` et `LICENSE` copiés avec l'outil (le lanceur manquait à la liste), OffPatch à la racine du support, lecteur de l'outil refusé comme support, élément incomplet au dépôt écarté avec un avertissement, avertissement sous le double du dépôt retenu, espace demandé sans les fichiers déjà présents. Accord de David du 22 octobre 2026.
 - 1.42 (22 octobre 2026) : copie sur le support (7.4, étape 6) : manifeste filtré avec la date du dépôt d'origine, écrit seulement après des copies réussies ; dossiers du dépôt que le support ne doit plus porter supprimés (choix de David du 22 octobre 2026) ; lecteur portant des dossiers `app`, `config`, `tools` ou `depot` étrangers à OffPatch refusé (précision de sécurité, validée par David le 22 octobre 2026) ; annulation entre deux dossiers. Action CLI `Support`.
 - 1.43 (24 octobre 2026) : matrice des tests réels (12) complétée d'une colonne « Résultat » ; critère d'acceptation (13) : T2 (partie Windows), T3, T5, T7 et T8 réussis, T1, T4, T6 et la partie Office de T2 validés après la v1 sur intervention réelle (pas de PC adapté chez David) ; `createRestorePointBeforeSession` livré à `false` (6.1, 8.2), le cas « protection active d'origine » n'ayant pas été vu sur un PC réel, comme le prévoyait déjà 13. Décisions de David du 24 octobre 2026.
+- 1.44 (3 décembre 2026) : `monthsToSearch` passe de 2 à 3 (6.2). Le 3 décembre 2026, aucune cumulative .NET pour Windows 10 22H2 en novembre et décembre pas encore publié : la cible `win10-x64` ne retenait aucun élément .NET (contrat en ligne en échec, R-01). Accord de David du 3 décembre 2026.

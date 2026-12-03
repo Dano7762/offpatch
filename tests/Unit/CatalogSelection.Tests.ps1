@@ -277,15 +277,16 @@ Describe 'Get-OpCatalogSelection' {
             foreach ($r in $result) { $r.Target | Should -Be 'win11-x64' }
         }
 
-        It 'remplace {month} par le mois courant et le précédent, passage d''année compris' {
+        It 'remplace {month} par le mois courant et les deux précédents, passage d''année compris' {
             Should -Invoke Find-OpCatalogUpdate -Scope Context -Times 1 -Exactly -ParameterFilter { $Query -eq '2027-01 Cumulative Update for Windows 11, version 25H2' }
             Should -Invoke Find-OpCatalogUpdate -Scope Context -Times 1 -Exactly -ParameterFilter { $Query -eq '2026-12 Cumulative Update for Windows 11, version 25H2' }
-            Should -Invoke Find-OpCatalogUpdate -Scope Context -Times 0 -Exactly -ParameterFilter { $Query -like '2026-11*' }
+            Should -Invoke Find-OpCatalogUpdate -Scope Context -Times 1 -Exactly -ParameterFilter { $Query -eq '2026-11 Cumulative Update for Windows 11, version 25H2' }
+            Should -Invoke Find-OpCatalogUpdate -Scope Context -Times 0 -Exactly -ParameterFilter { $Query -like '2026-10*' }
         }
 
         It 'envoie une seule fois une recherche sans {month}' {
             Should -Invoke Find-OpCatalogUpdate -Scope Context -Times 1 -Exactly -ParameterFilter { $Query -eq 'KB4052623' }
-            Should -Invoke Find-OpCatalogUpdate -Scope Context -Times 13 -Exactly
+            Should -Invoke Find-OpCatalogUpdate -Scope Context -Times 19 -Exactly
         }
 
         It 'journalise un avertissement pour une catégorie sans résultat' {

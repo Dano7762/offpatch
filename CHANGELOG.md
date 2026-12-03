@@ -2,6 +2,12 @@
 
 Les dates sont celles de la publication sur GitHub. Le détail session par session est dans [docs/TODO.md](docs/TODO.md), la référence fonctionnelle dans le [cahier des charges](docs/CAHIER-DES-CHARGES.md).
 
+## 1.1.1 (à publier)
+
+### Corrigé
+
+- La mise à jour du dépôt cherchait dans le catalogue sur deux mois seulement (le mois courant et le précédent). Microsoft ne publie pas de cumulative .NET tous les mois, et avant le Patch Tuesday le mois courant est encore vide : début décembre 2026, aucune cumulative .NET n'était retenue pour Windows 10 (la dernière date d'octobre). La recherche porte maintenant sur trois mois (`monthsToSearch` à 3 dans `config\catalog-queries.json`). Pour mettre à jour une installation 1.1.0, il suffit de remplacer ce fichier.
+
 ## 1.1.0 (12 novembre 2026)
 
 ### Ajouté

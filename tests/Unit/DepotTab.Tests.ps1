@@ -129,7 +129,8 @@ Describe 'Get-OpDepotInventory' {
         [System.IO.File]::WriteAllBytes((Join-Path $depot 'files\a\lcu.msu'), (New-Object byte[] 100))
         [System.IO.File]::WriteAllBytes((Join-Path $depot 'files\b\cp.msu'), (New-Object byte[] 20))
         $script:testManifest = [pscustomobject]@{
-            schemaVersion = 1; generatedAt = '2026-10-18T07:40:58Z'; items = @(
+            # Date relative : une date fixe rend le dépôt « Stale » passé staleDepotWarningDays.
+            schemaVersion = 1; generatedAt = (Get-Date).ToUniversalTime().AddDays(-1).ToString('yyyy-MM-ddTHH:mm:ssZ', [Globalization.CultureInfo]::InvariantCulture); items = @(
                 [pscustomobject]@{ id = 'win11-x64-lcu-KB1'; category = 'windows-lcu'; kb = 'KB1'; releaseDate = '2026-10-13'; target = [pscustomobject]@{ os = 'win11'; arch = 'x64' }
                     files = @([pscustomobject]@{ path = 'files/a/lcu.msu'; size = 100 }, [pscustomobject]@{ path = 'files/b/cp.msu'; size = 20 }) }
                 [pscustomobject]@{ id = 'win11-arm64-checkpoint-KB2'; category = 'windows-checkpoint'; kb = 'KB2'; target = [pscustomobject]@{ os = 'win11'; arch = 'arm64' }
