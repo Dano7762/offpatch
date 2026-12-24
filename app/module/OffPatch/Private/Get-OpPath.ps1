@@ -11,6 +11,8 @@
                     Reports, Logs.
           PC client : ProgramData (ProgramData\OffPatch), State (state.json), ClientResume (resume.ps1),
                       ClientTemp, ClientLogs.
+        Sans droits d'administrateur, ClientLogs désigne LOCALAPPDATA\OffPatch\logs : ProgramData\OffPatch est réservé
+        aux administrateurs (Protect-OpClientFolder, R-20) et un processus non élevé ne doit pas le créer.
     #>
     [CmdletBinding()]
     [OutputType([string])]
@@ -50,6 +52,7 @@
         return (Join-Path $Root $relative[$Name])
     }
 
+    if ($Name -eq 'ClientLogs' -and -not (Test-OpElevated)) { return (Join-Path $env:LOCALAPPDATA 'OffPatch\logs') }
     if (-not $env:ProgramData) { throw 'Variable d''environnement ProgramData absente : emplacements du PC client inconnus.' }
     $base = Join-Path $env:ProgramData 'OffPatch'
     if ($Name -eq 'ProgramData') { return $base }

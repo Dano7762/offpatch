@@ -6,7 +6,8 @@
     .DESCRIPTION
         Face Dépôt : <racine>\logs\depot_AAAA-MM-JJ_HHMMSS.log. Session d'installation :
         ProgramData\OffPatch\logs\session_AAAA-MM-JJ_HHMMSS.log, avec un sous-dossier du même nom pour les journaux
-        de DISM et de l'ODT. Les dossiers sont créés si besoin. Le niveau minimal vient de settings.json
+        de DISM et de l'ODT ; ProgramData\OffPatch est d'abord mis en sûreté (Protect-OpClientFolder). Sans droits
+        d'administrateur (Plan en lecture seule), le journal va dans LOCALAPPDATA\OffPatch\logs. Les dossiers sont créés si besoin. Le niveau minimal vient de settings.json
         (logging.level). Une file de messages (ConcurrentQueue) peut être fournie : chaque ligne écrite y est aussi
         déposée, pour l'interface (mise à jour par le Dispatcher, jamais depuis le thread de traitement).
         Console : l'avancement des traitements longs (Write-OpProgress) est affiché dans la console (CLI).
@@ -23,8 +24,13 @@
         [datetime]$Now = (Get-Date)
     )
 
+    $aside = $null
     if (-not $Directory) {
-        if ($Kind -eq 'Depot') { $Directory = Get-OpPath -Name Logs } else { $Directory = Get-OpPath -Name ClientLogs }
+        if ($Kind -eq 'Depot') { $Directory = Get-OpPath -Name Logs }
+        else {
+            if (Test-OpElevated) { $aside = Protect-OpClientFolder -WhatIf:$false -Confirm:$false }
+            $Directory = Get-OpPath -Name ClientLogs
+        }
     }
     $prefix = 'depot'
     if ($Kind -eq 'Session') { $prefix = 'session' }
@@ -44,5 +50,6 @@
         Queue            = $Queue
         Console          = [bool]$Console
     }
+    if ($aside) { Write-OpLog "Le dossier ProgramData\OffPatch existant était modifiable sans droits d'administrateur : mis de côté dans $aside, dossier neuf créé." -Level WARN }
     $script:OpLog
 }

@@ -25,7 +25,9 @@ BeforeAll {
         $info.RedirectStandardOutput = $true
         $info.RedirectStandardError = $true
         $info.CreateNoWindow = $true
+        # Journaux de session : ProgramData avec élévation, LOCALAPPDATA sans (Get-OpPath) ; les deux dans la copie.
         $info.EnvironmentVariables['ProgramData'] = Join-Path $Tool 'ProgramData'
+        $info.EnvironmentVariables['LOCALAPPDATA'] = Join-Path $Tool 'ProgramData'
         $p = [System.Diagnostics.Process]::Start($info)
         $out = $p.StandardOutput.ReadToEndAsync()
         $err = $p.StandardError.ReadToEndAsync()

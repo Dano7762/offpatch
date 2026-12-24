@@ -5,7 +5,7 @@ param()
 BeforeAll {
     Set-StrictMode -Version Latest
     $root =Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
-    foreach ($name in 'Get-OpRoot', 'Get-OpPath', 'Start-OpLog', 'ConvertTo-OpMaskedText', 'Write-OpLog') {
+    foreach ($name in 'Get-OpRoot', 'Get-OpPath', 'Test-OpElevated', 'Protect-OpClientFolder', 'Start-OpLog', 'ConvertTo-OpMaskedText', 'Write-OpLog') {
         . (Join-Path $root "app\module\OffPatch\Private\$name.ps1")
     }
     $moment = [datetime]'2026-10-14T09:12:03'
@@ -31,13 +31,28 @@ Describe 'Start-OpLog' {
         Test-Path -Path $log.Path -PathType Leaf | Should -BeTrue
     }
 
-    It 'place par défaut le journal de session dans ProgramData\OffPatch\logs' {
+    It 'place par défaut le journal de session élevée dans ProgramData\OffPatch\logs, dossier mis en sûreté d''abord' {
+        Mock Test-OpElevated { $true }
+        Mock Protect-OpClientFolder { Join-Path $TestDrive 'ancien' }
         $saved = $env:ProgramData
         try {
             $env:ProgramData = Join-Path $TestDrive 'ProgramData'
             $log = Start-OpLog -Kind Session -Now $moment
             $log.Path | Should -Be (Join-Path $TestDrive 'ProgramData\OffPatch\logs\session_2026-10-14_091203.log')
+            Should -Invoke Protect-OpClientFolder -Times 1 -Exactly
+            Get-Content -LiteralPath $log.Path -Raw -Encoding UTF8 | Should -Match '\[WARN\].*mis de côté dans .*ancien'
         } finally { $env:ProgramData = $saved }
+    }
+
+    It 'sans droits d''administrateur, écrit dans LOCALAPPDATA et ne touche pas à ProgramData' {
+        Mock Test-OpElevated { $false }
+        Mock Protect-OpClientFolder { }
+        $saved = $env:LOCALAPPDATA
+        try {
+            $env:LOCALAPPDATA = Join-Path $TestDrive 'Local'
+            (Start-OpLog -Kind Session -Now $moment).Path | Should -Be (Join-Path $TestDrive 'Local\OffPatch\logs\session_2026-10-14_091203.log')
+            Should -Invoke Protect-OpClientFolder -Times 0 -Exactly
+        } finally { $env:LOCALAPPDATA = $saved }
     }
 }
 
