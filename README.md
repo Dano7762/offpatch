@@ -41,7 +41,7 @@ Rien d'autre à installer : Windows PowerShell 5.1, présent sur tout Windows 10
 Sur le PC du dépôt, après le Patch Tuesday (deuxième mardi du mois) :
 
 1. Onglet Dépôt, « Vérifier les nouveautés », puis « Mettre à jour le dépôt ». Le résumé liste ce qui est arrivé.
-2. « Purger » retire les fichiers qui ne servent plus (anciennes cumulatives, anciennes versions d'Office), selon la rétention de `config\settings.json`.
+2. « Purger » retire les fichiers qui ne servent plus (anciennes cumulatives, anciennes versions d'Office), selon la rétention de `config\settings.json`. La dernière cumulative de chaque version de Windows est toujours gardée, même après la fin de son support.
 3. Brancher la clé, puis « Préparer un support… ». L'assistant demande un lecteur en NTFS ou exFAT (FAT32 est refusé : la cumulative Windows 11 x64 dépasse 4 Go), les versions de Windows et les sources Office à embarquer, et vérifie l'espace libre. Il copie l'outil et la partie retenue du dépôt, puis relit chaque fichier (tailles et SHA-256). Une clé de 32 Go suffit pour une seule version de Windows avec Office Current ; 64 Go pour tout le dépôt.
 
 Les rapports des interventions du mois précédent, restés sur la clé, sont rapatriés dans `rapports\` du PC du dépôt avant la copie. Rien n'est effacé dans le dossier `rapports\` de la clé.

@@ -2,11 +2,12 @@
 
 Les dates sont celles de la publication sur GitHub. Le détail session par session est dans [docs/TODO.md](docs/TODO.md), la référence fonctionnelle dans le [cahier des charges](docs/CAHIER-DES-CHARGES.md).
 
-## 1.1.2 (à publier)
+## 1.1.2 (24 décembre 2026)
 
 ### Corrigé
 
 - Windows 11 : les cumulatives de novembre et décembre 2026 exigent une version minimale de Windows (mise à jour du 10 juin 2025 en 24H2 et 25H2, du 22 septembre 2026 en 26H2). Sur un PC plus ancien, OffPatch installe d'abord une cumulative relais (KB5124010), redémarre, puis installe la cumulative du mois. Si le relais manque au dépôt, la cumulative est ignorée avec son motif. **Mettre à jour le dépôt après l'installation de cette version** : environ 4,4 Go de plus en x64 et 4,1 Go en ARM64, une seule fois.
+- Purge du dépôt : la dernière cumulative d'une version de Windows 11 sortie du support est conservée. Elle aurait été effacée dès que Microsoft aurait cessé de couvrir cette version dans les nouvelles cumulatives.
 - Erreur DISM 0x800f081f : le journal et le rapport indiquent la réparation proposée par Microsoft.
 
 ### Sécurité

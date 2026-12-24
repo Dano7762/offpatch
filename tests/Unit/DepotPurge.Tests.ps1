@@ -87,6 +87,18 @@ Describe 'Get-OpDepotPurgePlan' {
         Get-IdList $p.Kept | Sort-Object | Should -Be @('win11-x64-dotnet-KB5127690', 'win11-x64-dotnet-KB5127694')
     }
 
+    It 'garde la dernière cumulative d''une version de Windows que les nouvelles ne couvrent plus' {
+        $lcu = { param($Kb, $Date, $Ubr, $Builds) Get-Item2 "win11-x64-lcu-$Kb" 'win11-x64' 'windows-lcu' @("$Kb.msu") @{ kb = $Kb; releaseDate = $Date; baseBuilds = $Builds; resultingUbr = $Ubr } }
+        $manifest = [pscustomobject]@{ schemaVersion = 1; items = @(
+                & $lcu 'KB1' '2027-09-14' 12000 @(26100, 26200, 26300)
+                & $lcu 'KB2' '2027-10-12' 12100 @(26100, 26200, 26300)
+                & $lcu 'KB3' '2027-11-09' 12200 @(26200, 26300)
+                & $lcu 'KB4' '2027-12-14' 12300 @(26200, 26300)
+            ) }
+        $p = Get-OpDepotPurgePlan -Manifest $manifest -Configuration $configuration
+        Get-IdList $p.Kept | Sort-Object | Should -Be @('win11-x64-lcu-KB2', 'win11-x64-lcu-KB4')
+    }
+
     It 'ne retire rien d''une cible sans valeur de rétention' {
         $manifest = [pscustomobject]@{ schemaVersion = 1; items = @(
                 Get-Lcu 'win10-arm64' 'KB1' '2026-08-11' 1 @('a.msu')
