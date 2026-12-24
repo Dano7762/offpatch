@@ -12,6 +12,8 @@
             jour ou non applicable.
           - windows-checkpoint : applicable aux builds de base des cumulatives qui l'exigent ; à jour si UBR ≥ son
             resultingUbr (catalog-queries.json, checkpointUbr) ; sans resultingUbr : Error.
+          - windows-bridge (cumulative relais, R-20) : à installer si la build est dans baseBuilds et l'UBR inférieur
+            à applyBelowUbr ; MissingFromDepot si le PC en a besoin et que le manifeste ne l'a pas.
           - windows-ssu : à installer si la build est dans baseBuilds et l'UBR inférieur à applyBelowUbr.
           - windows-ekb : non applicable si windows.includeEnablementPackage est faux ou si la build n'est pas dans
             baseBuilds (déjà en version cible, autre branche) ; à installer sinon (minUbr : planificateur).
@@ -112,6 +114,22 @@
         elseif ($null -eq $target) { Add-State (ConvertTo-State $item 'windows-checkpoint' 'Error' 'UBR de la checkpoint inconnu : compléter checkpointUbr (catalog-queries.json) puis mettre à jour le dépôt.' "$build.$ubr" $null) }
         elseif ($ubr -ge [int]$target) { Add-State (ConvertTo-State $item 'windows-checkpoint' 'UpToDate' "UBR $ubr ≥ $target." "$build.$ubr" "$build.$target") }
         else { Add-State (ConvertTo-State $item 'windows-checkpoint' 'Pending' "UBR $ubr < $target." "$build.$ubr" "$build.$target") }
+    }
+
+    # Cumulative relais (R-20). Un relais épinglé nécessaire à ce PC mais absent du manifeste (téléchargement refusé,
+    # dépôt ancien) donne une ligne à son identifiant : la cumulative qui l'exige n'est pas lancée sans lui.
+    $bridges = @($mine | Where-Object { $_.category -eq 'windows-bridge' })
+    foreach ($item in $bridges) {
+        $below = Get-Prop $item 'applyBelowUbr'
+        $available = "$build.$(Get-Prop $item 'resultingUbr')"
+        if (@(Get-Prop $item 'baseBuilds') -notcontains $build -or $null -eq $below) { Add-State (ConvertTo-State $item 'windows-bridge' 'NotApplicable' "Build $build non concernée." "$build.$ubr" $null) }
+        elseif ($ubr -ge [int]$below) { Add-State (ConvertTo-State $item 'windows-bridge' 'NotApplicable' "UBR $ubr ≥ $below : prérequis de la cumulative déjà rempli." "$build.$ubr" $null) }
+        else { Add-State (ConvertTo-State $item 'windows-bridge' 'Pending' "UBR $ubr < $below, minimum exigé par Microsoft avant la cumulative du mois." "$build.$ubr" $available) }
+    }
+    foreach ($pinned in @($configuration.PinnedItems.items | Where-Object { $_.category -eq 'windows-bridge' -and ([string]$_.id).StartsWith("$($SystemInfo.Target)-") })) {
+        if (@($bridges | Where-Object { $_.id -eq $pinned.id }).Count -gt 0) { continue }
+        if (@($pinned.appliesToBaseBuilds) -notcontains $build -or $ubr -ge [int]$pinned.applyBelowUbr) { continue }
+        Add-State (ConvertTo-State $pinned 'windows-bridge' 'MissingFromDepot' "UBR $ubr < $($pinned.applyBelowUbr) : cumulative relais nécessaire, absente du dépôt (à mettre à jour)." "$build.$ubr" "$build.$($pinned.resultingUbr)")
     }
 
     foreach ($item in @($mine | Where-Object { $_.category -eq 'windows-ssu' })) {

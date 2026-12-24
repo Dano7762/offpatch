@@ -14,7 +14,7 @@
 
     $labels = @{
         'defender-platform' = 'Plateforme Defender'; 'defender' = 'Définitions Defender'; 'windows-ssu' = 'Pile de maintenance'
-        'windows-checkpoint' = 'Cumulative de base (checkpoint)'; 'windows-lcu' = 'Cumulative Windows'
+        'windows-checkpoint' = 'Cumulative de base (checkpoint)'; 'windows-bridge' = 'Cumulative relais';'windows-lcu' = 'Cumulative Windows'
         'windows-ekb' = 'Passage de version (enablement package)'; 'dotnet' = '.NET Framework'; 'office-source' = 'Office'
     }
     if ($Category -and $labels.ContainsKey($Category)) { return $labels[$Category] }

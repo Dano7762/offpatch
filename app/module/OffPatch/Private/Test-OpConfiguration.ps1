@@ -19,7 +19,7 @@
 
     $errors = New-Object System.Collections.Generic.List[string]
     $knownTargets = 'win11-x64', 'win11-arm64', 'win10-x64'
-    $categories = 'windows-lcu', 'windows-checkpoint', 'windows-ekb', 'windows-ssu', 'dotnet', 'defender-platform', 'defender', 'office-source'
+    $categories = 'windows-lcu', 'windows-checkpoint', 'windows-bridge','windows-ekb', 'windows-ssu', 'dotnet', 'defender-platform', 'defender', 'office-source'
     $picks = 'latestMonth', 'highestUbr', 'highestUbrFromReleaseInformation', 'highestVersion'
     $hostPattern = '^[a-z0-9]([a-z0-9\-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9\-]*[a-z0-9])?)+$'
 
@@ -138,6 +138,12 @@
         if ($item.sha1 -notmatch '^[0-9a-f]{40}$') { $errors.Add("$label : sha1 invalide (40 caractères hexadécimaux en minuscules).") }
         elseif ($uri -and $uri.AbsolutePath -notmatch ('_' + $item.sha1 + '\.\w+$')) { $errors.Add("$label : le sha1 ne correspond pas à l'empreinte du nom de fichier.") }
         if (@($item.appliesToBaseBuilds).Count -eq 0) { $errors.Add("$label : appliesToBaseBuilds est vide.") }
+        # Cumulative relais (R-20) : seuil sous lequel elle s'impose, et UBR atteint, qui doit couvrir ce seuil.
+        if ($item.category -eq 'windows-bridge') {
+            if (-not (Test-Property $item 'applyBelowUbr') -or -not (Test-Property $item 'resultingUbr') -or [int]$item.applyBelowUbr -lt 1 -or [int]$item.resultingUbr -lt [int]$item.applyBelowUbr) {
+                $errors.Add("$label : applyBelowUbr et resultingUbr sont obligatoires pour windows-bridge, avec resultingUbr au moins égal à applyBelowUbr.")
+            }
+        }
     }
 
     # office/sources.json : une source par canal, ses langues, les identifiants de canal lus dans le registre (8.3)

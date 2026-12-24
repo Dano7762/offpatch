@@ -149,6 +149,7 @@
             $item = Get-PlanItem -Id $pinned.id -Target $target -Category $pinned.category -Source 'pinned' -Kb $pinned.kb -Title "Élément épinglé $($pinned.id)" `
                 -Files @(Get-PlanFile -Name $name -Url $pinned.url -Sha1 $pinned.sha1)
             $item.BaseBuilds = @($pinned.appliesToBaseBuilds)
+            if ($null -ne $pinned.PSObject.Properties['resultingUbr']) { $item.ResultingUbr = [int]$pinned.resultingUbr }
             if ($null -ne $pinned.PSObject.Properties['prerequisites']) { $item.Prerequisites = @($pinned.prerequisites) }
             if ($null -ne $pinned.PSObject.Properties['runsAfter']) { $item.RunsAfter = @($pinned.runsAfter) }
             $item

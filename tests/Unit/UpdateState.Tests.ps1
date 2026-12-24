@@ -94,6 +94,26 @@ Describe 'Get-OpUpdateState : cumulatives Windows, checkpoint, SSU, enablement p
         (Get-StateOf (Get-TestState @($ssu)) 'w10-ssu').State | Should -Be 'NotApplicable'
     }
 
+    It 'cumulative relais : <Build>.<Ubr> donne <State>' -TestCases @(
+        @{ Build = 26100; Ubr = 1742; State = 'Pending' }
+        @{ Build = 26200; Ubr = 4348; State = 'Pending' }
+        @{ Build = 26200; Ubr = 4349; State = 'NotApplicable' }
+        @{ Build = 26300; Ubr = 1742; State = 'NotApplicable' }
+    ) {
+        param($Build, $Ubr, $State)
+        Initialize-TestInfo -Build $Build -Ubr $Ubr
+        $bridge = ConvertTo-TestItem 'w-bridge' 'windows-bridge' 'win11-x64' @{ baseBuilds = @(26100, 26200); applyBelowUbr = 4349; resultingUbr = 9550 }
+        (Get-StateOf (Get-TestState @($bridge)) 'w-bridge').State | Should -Be $State
+    }
+
+    It 'cumulative relais épinglée, nécessaire au PC mais absente du manifeste : signalée avec son identifiant' {
+        Initialize-TestInfo -Build 26100 -Ubr 1742
+        $s = Get-TestState @()
+        @($s | Where-Object { $_.Category -eq 'windows-bridge' } | ForEach-Object { "$($_.Id) $($_.State)" }) | Should -Be @('win11-x64-bridge-24H2 MissingFromDepot')
+        Initialize-TestInfo -Build 26200 -Ubr 9457
+        @(Get-TestState @() | Where-Object { $_.Category -eq 'windows-bridge' }) | Should -BeNullOrEmpty
+    }
+
     It 'enablement package : à installer depuis 26200, non applicable en 26300 ou si l''option est désactivée' {
         $ekb = ConvertTo-TestItem 'w-ekb' 'windows-ekb' 'win11-x64' @{ baseBuilds = @(26100, 26200); minUbr = 9550; resultingBuild = 26300 }
         (Get-StateOf (Get-TestState @($ekb)) 'w-ekb').State | Should -Be 'Pending'
@@ -101,7 +121,7 @@ Describe 'Get-OpUpdateState : cumulatives Windows, checkpoint, SSU, enablement p
         (Get-StateOf (Get-TestState @($ekb)) 'w-ekb').State | Should -Be 'NotApplicable'
         Initialize-TestInfo
         Mock Get-OpConfiguration {
-            $c = [pscustomobject]@{ Settings = (Get-Content -LiteralPath (Join-Path $tool 'config\settings.json') -Raw -Encoding UTF8 | ConvertFrom-Json); OfficeSources = $null }
+            $c = [pscustomobject]@{ Settings = (Get-Content -LiteralPath (Join-Path $tool 'config\settings.json') -Raw -Encoding UTF8 | ConvertFrom-Json); OfficeSources = $null; PinnedItems = [pscustomobject]@{ items = @() } }
             $c.Settings.windows.includeEnablementPackage = $false
             $c
         }

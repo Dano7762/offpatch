@@ -19,7 +19,7 @@
     )
 
     $errors = New-Object System.Collections.Generic.List[string]
-    $categories = 'windows-lcu', 'windows-checkpoint', 'windows-ekb', 'windows-ssu', 'dotnet', 'defender-platform', 'defender', 'office-source'
+    $categories = 'windows-lcu', 'windows-checkpoint', 'windows-bridge','windows-ekb', 'windows-ssu', 'dotnet', 'defender-platform', 'defender', 'office-source'
 
     if ([int]$Manifest.schemaVersion -ne 1) { $errors.Add("manifest.json : schemaVersion $($Manifest.schemaVersion) non pris en charge (attendu : 1).") }
     $items = @($Manifest.items | Where-Object { $null -ne $_ })
@@ -47,7 +47,7 @@
                 }
             }
         }
-        if ($item.category -eq 'windows-lcu') {
+        if (@('windows-lcu', 'windows-bridge') -contains $item.category) {
             if (@($item.baseBuilds).Count -eq 0) { $errors.Add("$label : baseBuilds est vide.") }
             if ($null -eq $item.PSObject.Properties['resultingUbr'] -or [int]$item.resultingUbr -lt 0) { $errors.Add("$label : resultingUbr absent ou négatif.") }
         }

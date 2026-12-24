@@ -14,7 +14,7 @@
         "includeTitlePattern": "^\\d{4}-\\d{2} Cumulative Update for Windows 11, version (24H2|25H2|26H2) for x64-based Systems \\(KB\\d+\\) \\(\\d+\\.\\d+\\)$",
         "excludeTitlePattern": "Preview|Dynamic|Hotpatch|Server|\\.NET|26H1|arm64",
         "pick": "highestUbr",
-        "prerequisites": ["windows-checkpoint"],
+        "prerequisites": ["windows-checkpoint", "windows-bridge"],
         "runsAfter": []
       },
       {
@@ -53,7 +53,7 @@
         "includeTitlePattern": "^\\d{4}-\\d{2} Cumulative Update for Windows 11, version (24H2|25H2|26H2) for arm64-based Systems \\(KB\\d+\\) \\(\\d+\\.\\d+\\)$",
         "excludeTitlePattern": "Preview|Dynamic|Hotpatch|Server|\\.NET|26H1|x64-based",
         "pick": "highestUbr",
-        "prerequisites": ["windows-checkpoint"],
+        "prerequisites": ["windows-checkpoint", "windows-bridge"],
         "runsAfter": []
       },
       {

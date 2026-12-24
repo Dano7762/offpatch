@@ -96,6 +96,17 @@ Describe 'ConvertTo-OpManifestItem' {
         $m.resultingBuild | Should -Be $pinned.resultingBuild
         $m.order | Should -Be 30
     }
+
+    It 'reprend les conditions d''une cumulative relais (applyBelowUbr, resultingUbr), avant la cumulative, avec redémarrage' {
+        $pinned = @($configuration.PinnedItems.items | Where-Object { $_.id -eq 'win11-x64-bridge-24H2' })[0]
+        $item = Get-PlanItem $pinned.id 'win11-x64' 'windows-bridge' @() @{ Source = 'pinned'; BaseBuilds = @($pinned.appliesToBaseBuilds); ResultingUbr = $pinned.resultingUbr; Prerequisites = @('windows-checkpoint') }
+        $m = ConvertTo-OpManifestItem -Item $item -Files @(Get-Entry 'b.msu') -Configuration $configuration
+        $m.applyBelowUbr | Should -Be 4349
+        $m.resultingUbr | Should -Be 9550
+        $m.order | Should -BeLessThan 20
+        $m.requiresReboot | Should -BeTrue
+        @(Test-OpManifest -Manifest ([pscustomobject]@{ schemaVersion = 1; items = @($m) })) | Should -BeNullOrEmpty
+    }
 }
 
 Describe 'Read-OpMsuPackage (.msu fabriqué avec makecab)' {

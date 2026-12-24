@@ -44,6 +44,36 @@
       ]
     },
     {
+      "id": "win11-x64-bridge-24H2",
+      "category": "windows-bridge",
+      "target": { "os": "win11", "arch": "x64" },
+      "baseBuilds": [26100, 26200],
+      "applyBelowUbr": 4349,
+      "resultingUbr": 9457,
+      "order": 19,
+      "requiresReboot": true,
+      "prerequisites": ["windows-checkpoint"],
+      "runsAfter": [],
+      "files": [
+        { "path": "files/cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc/bridge.msu", "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "size": 1 }
+      ]
+    },
+    {
+      "id": "win11-x64-bridge-26H2",
+      "category": "windows-bridge",
+      "target": { "os": "win11", "arch": "x64" },
+      "baseBuilds": [26300],
+      "applyBelowUbr": 9457,
+      "resultingUbr": 9457,
+      "order": 19,
+      "requiresReboot": true,
+      "prerequisites": ["windows-checkpoint"],
+      "runsAfter": [],
+      "files": [
+        { "path": "files/cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc/bridge.msu", "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "size": 1 }
+      ]
+    },
+    {
       "id": "win11-x64-lcu-2026-10",
       "category": "windows-lcu",
       "target": { "os": "win11", "arch": "x64", "minBuild": 26100, "maxBuild": 26399 },
@@ -52,7 +82,7 @@
       "resultingUbr": 9550,
       "order": 20,
       "requiresReboot": true,
-      "prerequisites": ["win11-x64-checkpoint-2024-09"],
+      "prerequisites": ["win11-x64-checkpoint-2024-09", "windows-bridge"],
       "runsAfter": [],
       "files": [
         { "path": "files/5555555555555555555555555555555555555555555555555555555555555555/lcu-2026-10.msu", "sha256": "5555555555555555555555555555555555555555555555555555555555555555", "size": 1 }
@@ -67,7 +97,7 @@
       "resultingUbr": 9457,
       "order": 20,
       "requiresReboot": true,
-      "prerequisites": ["win11-x64-checkpoint-2024-09"],
+      "prerequisites": ["win11-x64-checkpoint-2024-09", "windows-bridge"],
       "runsAfter": [],
       "files": [
         { "path": "files/2222222222222222222222222222222222222222222222222222222222222222/lcu-2026-09.msu", "sha256": "2222222222222222222222222222222222222222222222222222222222222222", "size": 1 }

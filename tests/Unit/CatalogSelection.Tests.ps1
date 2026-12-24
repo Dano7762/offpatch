@@ -105,7 +105,7 @@ Describe 'Select-OpCatalogUpdate' {
         }
 
         It 'recopie les dépendances de l''entrée' {
-            $x64.Prerequisites | Should -Be @('windows-checkpoint')
+            $x64.Prerequisites | Should -Be @('windows-checkpoint', 'windows-bridge')
             @($x64.RunsAfter).Count | Should -Be 0
             $x64.Category | Should -Be 'windows-lcu'
         }

@@ -7,7 +7,8 @@
     .DESCRIPTION
         Fonction pure. Cible : os et arch tirés du nom de la cible ; minBuild et maxBuild seulement quand les builds
         de base sont connues. Ordre et redémarrage par catégorie, selon l'ordre par défaut du plan (8.3) :
-        plateforme Defender, définitions, SSU, checkpoint, cumulative, enablement package, .NET. Un élément épinglé
+        plateforme Defender, définitions, SSU, checkpoint, cumulative relais (même rang, placée après la checkpoint par
+        son prérequis), cumulative, enablement package, .NET. Un élément épinglé
         reprend ses conditions de pinned-items.json (minUbr, resultingBuild, applyBelowUbr). Fichiers .NET Windows 10 :
         plage netRelease selon ndp48 ou ndp481 (R-05). Cumulative Windows 10 : la version du paquet lue dans le .msu
         contre-vérifie resultingUbr (deuxième nombre, 19041.<UBR>.1.0, R-09) ; en cas d'écart, avertissement et la
@@ -21,8 +22,8 @@
         [Parameter(Mandatory)][pscustomobject]$Configuration
     )
 
-    $order = @{ 'defender-platform' = 10; 'defender' = 11; 'windows-ssu' = 18; 'windows-checkpoint' = 19; 'windows-lcu' = 20; 'windows-ekb' = 30; 'dotnet' = 40 }
-    $reboot = @{ 'windows-checkpoint' = $true; 'windows-lcu' = $true; 'windows-ekb' = $true }
+    $order = @{ 'defender-platform' = 10; 'defender' = 11; 'windows-ssu' = 18; 'windows-checkpoint' = 19; 'windows-bridge' = 19; 'windows-lcu' = 20; 'windows-ekb' = 30; 'dotnet' = 40 }
+    $reboot = @{ 'windows-checkpoint' = $true; 'windows-bridge' = $true;'windows-lcu' = $true; 'windows-ekb' = $true }
     $os, $arch = $Item.Target -split '-', 2
 
     $target = [ordered]@{ os = $os; arch = $arch }

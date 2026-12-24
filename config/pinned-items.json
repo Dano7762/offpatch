@@ -38,6 +38,76 @@
       ]
     },
     {
+      "id": "win11-x64-bridge-24H2",
+      "category": "windows-bridge",
+      "kb": "KB5124010",
+      "arch": "x64",
+      "url": "https://catalog.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/518df5fb-59fb-43d7-a44f-990e150b948a/public/windows11.0-kb5124010-x64_95a6272121df38221bfafc90b50baa8ec3e5294e.msu",
+      "sha1": "95a6272121df38221bfafc90b50baa8ec3e5294e",
+      "appliesToBaseBuilds": [
+        26100,
+        26200
+      ],
+      "applyBelowUbr": 4349,
+      "resultingUbr": 9550,
+      "prerequisites": [
+        "windows-checkpoint"
+      ],
+      "runsAfter": []
+    },
+    {
+      "id": "win11-x64-bridge-26H2",
+      "category": "windows-bridge",
+      "kb": "KB5124010",
+      "arch": "x64",
+      "url": "https://catalog.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/518df5fb-59fb-43d7-a44f-990e150b948a/public/windows11.0-kb5124010-x64_95a6272121df38221bfafc90b50baa8ec3e5294e.msu",
+      "sha1": "95a6272121df38221bfafc90b50baa8ec3e5294e",
+      "appliesToBaseBuilds": [
+        26300
+      ],
+      "applyBelowUbr": 9550,
+      "resultingUbr": 9550,
+      "prerequisites": [
+        "windows-checkpoint"
+      ],
+      "runsAfter": []
+    },
+    {
+      "id": "win11-arm64-bridge-24H2",
+      "category": "windows-bridge",
+      "kb": "KB5124010",
+      "arch": "arm64",
+      "url": "https://catalog.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/5449be9c-dd18-4af4-81ae-0ddc1bb6b530/public/windows11.0-kb5124010-arm64_4ecd910ae0627561f49824e032723628302cdd21.msu",
+      "sha1": "4ecd910ae0627561f49824e032723628302cdd21",
+      "appliesToBaseBuilds": [
+        26100,
+        26200
+      ],
+      "applyBelowUbr": 4349,
+      "resultingUbr": 9550,
+      "prerequisites": [
+        "windows-checkpoint"
+      ],
+      "runsAfter": []
+    },
+    {
+      "id": "win11-arm64-bridge-26H2",
+      "category": "windows-bridge",
+      "kb": "KB5124010",
+      "arch": "arm64",
+      "url": "https://catalog.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/5449be9c-dd18-4af4-81ae-0ddc1bb6b530/public/windows11.0-kb5124010-arm64_4ecd910ae0627561f49824e032723628302cdd21.msu",
+      "sha1": "4ecd910ae0627561f49824e032723628302cdd21",
+      "appliesToBaseBuilds": [
+        26300
+      ],
+      "applyBelowUbr": 9550,
+      "resultingUbr": 9550,
+      "prerequisites": [
+        "windows-checkpoint"
+      ],
+      "runsAfter": []
+    },
+    {
       "id": "win10-x64-ssu-KB5031539",
       "category": "windows-ssu",
       "kb": "KB5031539",

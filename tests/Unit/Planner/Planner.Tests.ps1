@@ -1,4 +1,4 @@
-﻿# Cas de planification P1 à P13 (cahier des charges 12) : détection (Get-OpUpdateState) puis plan (Get-OpInstallPlan)
+﻿# Cas de planification P1 à P16 (cahier des charges 12) : détection (Get-OpUpdateState) puis plan (Get-OpInstallPlan)
 # sur le manifeste de tests/Fixtures/planner/manifest.json et un relevé du PC par cas (tests/Fixtures/planner/cases).
 # DISM, Defender et la valeur Release de .NET sont simulés ; rien n'est lu sur le PC réel.
 [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseDeclaredVarsMoreThanAssignments', '', Justification = 'Variables partagées entre blocs Pester, non vues par l''analyse.')]
@@ -29,7 +29,9 @@ BeforeAll {
     }
 
     # Valeurs par défaut d'un cas : Defender actif et à jour, .NET de Windows 11 installé, Release de .NET illisible.
+    # Cumulatives relais retirées sauf demande du cas (excludeItems) : hors sujet pour un PC au-dessus de leur seuil.
     $defaults = @{
+        excludeItems = @('win11-x64-bridge-24H2', 'win11-x64-bridge-26H2')
         defender     = [pscustomobject]@{ AMRunningMode = 'Normal'; AMProductVersion = '4.18.25090.3'; AntivirusSignatureVersion = '1.439.200.0' }
         dismPackages = @([pscustomobject]@{ PackageName = 'Package_for_DotNetRollup_481~31bf3856ad364e35~amd64~~10.0.9310.1'; PackageState = 'Installed' })
     }

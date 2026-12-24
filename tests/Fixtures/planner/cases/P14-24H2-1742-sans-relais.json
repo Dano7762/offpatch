@@ -1,0 +1,15 @@
+{
+  "description": "Windows 11 24H2, 26100.1742, cumulative relais absente du dépôt (dépôt ancien, téléchargement refusé) : cumulative et enablement package ignorés, jamais lancés.",
+  "systemInfo": { "Target": "win11-x64", "CurrentBuild": 26100, "Ubr": 1742, "Office": null },
+  "expected": [
+    { "step": "win11-x64-defender-platform-4.18.25090.3", "state": "UpToDate" },
+    { "step": "win11-x64-defender-1.439.200.0", "state": "UpToDate" },
+    { "step": "win11-x64-checkpoint-2024-09", "state": "UpToDate" },
+    { "step": "win11-x64-dotnet-2026-10", "state": "UpToDate" },
+    { "step": "win11-x64-bridge-24H2", "state": "MissingFromDepot" },
+    { "step": "win11-x64-lcu-2026-10", "state": "SkippedPrerequisite", "reason": "Ignorée : prérequis win11-x64-bridge-24H2 : MissingFromDepot." },
+    { "step": "win11-x64-lcu-2026-09", "state": "NotApplicable", "reason": "Repli*" },
+    { "step": "win11-x64-ekb-26H2", "state": "SkippedPrerequisite", "reason": "Ignorée : UBR 1742 * inférieur à 9550." },
+    { "step": "office-source", "state": "NotApplicable" }
+  ]
+}

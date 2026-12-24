@@ -52,8 +52,9 @@
     if (-not $SystemInfo) { $SystemInfo = Get-OpSystemInfo -Root $Root }
     if (-not $UpdateState) { $UpdateState = @(Get-OpUpdateState -Root $Root -SystemInfo $SystemInfo) }
     $manifest = Read-OpManifest -Path (Get-OpPath -Name Manifest -Root $Root)
-    $categories = 'windows-lcu', 'windows-checkpoint', 'windows-ekb', 'windows-ssu', 'dotnet', 'defender-platform', 'defender', 'office-source'
-    # Lot de redémarrage : checkpoints et cumulative s'enchaînent avant un seul redémarrage (R-02, R-03).
+    $categories = 'windows-lcu', 'windows-checkpoint', 'windows-bridge', 'windows-ekb', 'windows-ssu', 'dotnet', 'defender-platform', 'defender', 'office-source'
+    # Lot de redémarrage : checkpoints et cumulative s'enchaînent avant un seul redémarrage (R-02, R-03). La cumulative
+    # relais n'en fait pas partie : elle doit être appliquée, donc suivie d'un redémarrage, avant la suivante (R-20).
     $batch = @{ 'windows-ssu' = 'servicing'; 'windows-checkpoint' = 'servicing'; 'windows-lcu' = 'servicing' }
 
     function Get-Prop($Object, [string]$Name) {
@@ -132,7 +133,7 @@
                 $step.State = 'SkippedPrerequisite'
                 $step.Reason = "Ignorée : $why."
             }
-            elseif (@('windows-checkpoint', 'windows-lcu') -contains $step.Category -and $ExcludeId -notcontains $step.Id) {
+            elseif (@('windows-checkpoint', 'windows-bridge', 'windows-lcu') -contains $step.Category -and $ExcludeId -notcontains $step.Id) {
                 $resulting = Get-Prop $step.Item 'resultingUbr'
                 if ($null -ne $resulting -and [int]$resulting -gt $projectedUbr) { $projectedUbr = [int]$resulting }
             }

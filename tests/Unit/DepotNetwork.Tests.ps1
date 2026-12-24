@@ -70,12 +70,13 @@ Describe 'Invoke-OpDepotUpdate, réseau simulé' {
         $r = Invoke-OpDepotUpdate -Root $tool -Now $script:now
 
         $r.ErrorCount | Should -Be 0
-        @($r.NewItems | ForEach-Object { $_.id } | Sort-Object) | Should -Be @('win11-x64-checkpoint-KB5043080', 'win11-x64-defender-1.459.675.0', 'win11-x64-ekb-26H2', 'win11-x64-lcu-KB5129195')
+        @($r.NewItems | ForEach-Object { $_.id } | Sort-Object) | Should -Be @('win11-x64-bridge-24H2', 'win11-x64-bridge-26H2', 'win11-x64-checkpoint-KB5043080', 'win11-x64-defender-1.459.675.0', 'win11-x64-ekb-26H2', 'win11-x64-lcu-KB5129195')
         # Une recherche par version et par mois (2 x 3), puis les catégories sans résultat ; une seule fenêtre.
         Should -Invoke Invoke-OpWebRequest -Times 1 -Exactly -ParameterFilter { $Uri -like '*/DownloadDialog.aspx' }
         Should -Invoke Invoke-OpWebRequest -Times 1 -Exactly -ParameterFilter { $Uri -like '*q=2026-08%20Cumulative%20Update%20for%20Windows%2011%2C%20version%2025H2' }
+        # Les deux relais désignent le même fichier : un seul téléchargement.
         # Les définitions sont téléchargées depuis l'URL finale, jamais depuis le lien de redirection.
-        Should -Invoke Invoke-OpBitsDownload -Times 4 -Exactly
+        Should -Invoke Invoke-OpBitsDownload -Times 5 -Exactly
         Should -Invoke Invoke-OpBitsDownload -Times 1 -Exactly -ParameterFilter { $Url -eq $script:defenderUrl }
         Should -Invoke Invoke-OpBitsDownload -Times 0 -Exactly -ParameterFilter { ([uri]$Url).Host -eq 'go.microsoft.com' }
 
@@ -97,11 +98,11 @@ Describe 'Invoke-OpDepotUpdate, réseau simulé' {
         Invoke-OpDepotUpdate -Root $tool -Now $script:now | Out-Null
         $r = Invoke-OpDepotUpdate -Root $tool -Now $script:now
 
-        Should -Invoke Invoke-OpBitsDownload -Times 4 -Exactly
+        Should -Invoke Invoke-OpBitsDownload -Times 5 -Exactly
         @($r.NewItems).Count | Should -Be 0
         $r.ErrorCount | Should -Be 0
         $r.DownloadCount | Should -Be 0
-        @((Get-Manifest $tool).items).Count | Should -Be 4
+        @((Get-Manifest $tool).items).Count | Should -Be 6
     }
 
     It 'refuse une redirection vers un hôte non autorisé sans rien demander à cet hôte, et inscrit les autres éléments' {
@@ -115,7 +116,7 @@ Describe 'Invoke-OpDepotUpdate, réseau simulé' {
 
         $r.ErrorCount | Should -Be 2
         @($r.NewItems | ForEach-Object { $_.id }) | Should -Not -Contain 'win11-x64-checkpoint-KB5043080'
-        @($r.NewItems).Count | Should -Be 3
+        @($r.NewItems).Count | Should -Be 5
         Should -Invoke Invoke-OpHeadRequest -Times 0 -Exactly -ParameterFilter { ([uri]$Url).Host -eq 'cdn.exemple.net' }
         Should -Invoke Invoke-OpBitsDownload -Times 0 -Exactly -ParameterFilter { $Url -like '*exemple.net*' }
         Should -Invoke Write-OpLog -ParameterFilter { $Level -eq 'ERROR' -and $Message -like '*cdn.exemple.net*' }

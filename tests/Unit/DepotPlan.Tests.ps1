@@ -19,7 +19,7 @@ BeforeAll {
     . (Join-Path $module 'Public\Format-OpDepotPlan.ps1')
     $dialog = [System.IO.File]::ReadAllText((Join-Path $root 'tests\Fixtures\catalog\dialog-kb5129195.html'))
 
-    function Get-Configuration([string[]]$Targets, [bool]$Enablement = $true) {
+    function Get-Configuration([string[]]$Targets, [bool]$Enablement = $true, [switch]$Bridge) {
         $c = [pscustomobject]@{
             Settings       = Get-Content -Path (Join-Path $root 'config\settings.json') -Raw -Encoding UTF8 | ConvertFrom-Json
             CatalogQueries = Get-Content -Path (Join-Path $root 'config\catalog-queries.json') -Raw -Encoding UTF8 | ConvertFrom-Json
@@ -27,6 +27,8 @@ BeforeAll {
         }
         $c.Settings.targets = $Targets
         $c.Settings.windows.includeEnablementPackage = $Enablement
+        # Cumulatives relais, épinglées sans option : seulement dans le test qui les concerne.
+        if (-not $Bridge) { $c.PinnedItems.items = @($c.PinnedItems.items | Where-Object { $_.category -ne 'windows-bridge' }) }
         $c
     }
     function Get-Selection([string]$Category, [string]$Kb, [string]$Pick = 'highestUbr', [object]$Version = $null, [string]$Pattern = $null, [string[]]$Prerequisites = @()) {
@@ -138,6 +140,14 @@ Describe 'Get-OpDepotPlan' {
             $plan[0].Source | Should -Be 'pinned'
             $plan[0].RunsAfter | Should -Be @('windows-lcu')
             $plan[0].Files[0].FileName | Should -Match '^Windows11\.0-KB5121794-x64_'
+        }
+
+        It 'ajoute les cumulatives relais de l''architecture, après la checkpoint, avec leur UBR' {
+            $plan = @(Get-OpDepotPlan -Configuration (Get-Configuration @('win11-arm64') $false -Bridge) -Manifest $emptyManifest)
+            ($plan | ForEach-Object { $_.Id }) | Should -Be @('win11-arm64-bridge-24H2', 'win11-arm64-bridge-26H2')
+            $plan[0].ResultingUbr | Should -Be 9550
+            $plan[0].Prerequisites | Should -Be @('windows-checkpoint')
+            $plan[0].Files[0].FileName | Should -Be $plan[1].Files[0].FileName
         }
 
         It 'ajoute le SSU autonome à la cible Windows 10 seulement' {

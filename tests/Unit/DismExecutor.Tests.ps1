@@ -116,6 +116,8 @@ Describe 'Install-OpWindowsPackage' {
             $r.State | Should -Be 'Error'
             $r.Reason | Should -Match ([regex]::Escape($Hex))
             Should -Invoke Get-WindowsPackage -Times 0 -Exactly
+            # La réparation n'est proposée que pour le code auquel Microsoft l'associe.
+            ($r.Reason -match 'magasin de composants.*Récupération') | Should -Be ($Hex -eq '0x800F081F')
         }
 
         It 'retente une seule fois après 5 minutes sur <Code> (autre installation en cours)' -TestCases @(

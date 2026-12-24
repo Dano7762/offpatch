@@ -5,8 +5,8 @@
         DISM, pas sur le seul code retour.
 
     .DESCRIPTION
-        Cahier des charges 8.4 (R-02, R-14). Catégories windows-lcu, windows-checkpoint, windows-ekb, windows-ssu et
-        dotnet. Avant l'étape, SHA-256 du fichier revérifié (écart : Error, DISM n'est pas lancé). Pour un élément .NET
+        Cahier des charges 8.4 (R-02, R-14). Catégories windows-lcu, windows-checkpoint, windows-bridge,
+        windows-ekb, windows-ssu et dotnet. Avant l'étape, SHA-256 du fichier revérifié (écart : Error, DISM n'est pas lancé). Pour un élément .NET
         à plusieurs fichiers, le fichier est choisi par la valeur Release de .NET Framework 4 (netRelease), comme à la
         détection.
         Lancement : %SystemRoot%\System32\dism.exe /English /Online /Add-Package /PackagePath:<fichier> /NoRestart
@@ -16,7 +16,8 @@
         mesuré) est jugé comme 0.
           - 1618 ou 0x80070652 (autre installation en cours) : attente de RetryDelaySeconds, une seule nouvelle
             tentative, jugée comme la première.
-          - Code autre que 0 ou 3010 (ou 2359302 avec wusa) : Error avec le code.
+          - Code autre que 0 ou 3010 (ou 2359302 avec wusa) : Error avec le code ; 0x800f081f : le motif
+            donne en plus la réparation documentée par Microsoft (R-20).
           - 0 ou 3010 : le paquet doit être Installed ou InstallPending dans la liste DISM (Get-WindowsPackage
             -Online) : cumulative et checkpoint par la version <build>.<resultingUbr> de Package_for_RollupFix,
             enablement package par son KB, .NET par le nom et la version du paquet lus dans le .msu. Sinon, journal
@@ -36,7 +37,7 @@
         [ValidateRange(0, 3600)][int]$RetryDelaySeconds = 300
     )
 
-    $categories = 'windows-lcu', 'windows-checkpoint', 'windows-ekb', 'windows-ssu', 'dotnet'
+    $categories = 'windows-lcu', 'windows-checkpoint', 'windows-bridge','windows-ekb', 'windows-ssu', 'dotnet'
     if ($categories -notcontains $Item.category) { throw "Install-OpWindowsPackage : catégorie $($Item.category) non prise en charge." }
     $busyCodes = 1618, -2147023278  # ERROR_INSTALL_ALREADY_RUNNING et 0x80070652 (R-14)
     $logPath = Join-Path $LogDirectory ('dism_{0}.log' -f ($Item.id -replace '[^\w.-]', '_'))
@@ -98,6 +99,10 @@
     $code = $run.ExitCode
     if ($successCodes -notcontains $code) {
         $reason = "$engine a échoué, code $(Format-Code $code)."
+        # 0x800f081f (CBS_E_SOURCE_MISSING) : problème connu de Microsoft et sa réparation documentée (R-20).
+        if ($code -eq -2146498529) {
+            $reason += ' Fichiers du magasin de composants Windows manquants ou endommagés. Réparation proposée par Microsoft, avec Internet : Paramètres > Système > Récupération, réinstallation de la version actuelle par Windows Update (applications, fichiers et paramètres conservés), puis relancer OffPatch.'
+        }
         Write-OpLog "$($Item.id) : $reason" -Level ERROR
         return (ConvertTo-StepResult 'Error' $reason $code $false $null)
     }
