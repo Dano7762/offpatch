@@ -4,7 +4,7 @@
 
 Outil Windows portable qui prépare une fois par mois un dépôt de mises à jour Microsoft, puis les installe **sans connexion Internet** sur des PC traités un par un : en atelier, ou chez un client. Il prend la suite de WSUS Offline Update, qui n'est plus maintenu.
 
-> **État du projet : version 1.1.1** (voir le [journal des versions](CHANGELOG.md)). Toutes les fonctions sont là : mise à jour du dépôt, préparation d'une clé, installation manuelle ou automatique avec reprise après redémarrage, rapport. Elles ont été validées sur des runners GitHub et sur des machines virtuelles Windows 10 et Windows 11. Trois cas restent à voir sur de vrais PC clients : un Windows 10 inscrit à l'ESU, un PC ARM64 avec Office, et la mise à jour d'un Office Click-to-Run installé (voir la matrice des tests dans le [cahier des charges](docs/CAHIER-DES-CHARGES.md), section 12).
+> **État du projet : version 1.1.2** (voir le [journal des versions](CHANGELOG.md)). Toutes les fonctions sont là : mise à jour du dépôt, préparation d'une clé, installation manuelle ou automatique avec reprise après redémarrage, rapport. Elles ont été validées sur des runners GitHub et sur des machines virtuelles Windows 10 et Windows 11. Trois cas restent à voir sur de vrais PC clients : un Windows 10 inscrit à l'ESU, un PC ARM64 avec Office, et la mise à jour d'un Office Click-to-Run installé (voir la matrice des tests dans le [cahier des charges](docs/CAHIER-DES-CHARGES.md), section 12).
 
 ## Ce que fait OffPatch
 
@@ -58,7 +58,7 @@ Le mode manuel (cocher les étapes, « Installer la sélection ») sert quand on
 
 ## Dépannage
 
-**Où regarder.** Journal du dépôt : `logs\depot_AAAA-MM-JJ_HHMMSS.log` dans le dossier de l'outil. Journal d'une session sur un PC client : `C:\ProgramData\OffPatch\logs\session_AAAA-MM-JJ_HHMMSS.log`, avec à côté un dossier du même nom qui contient les journaux de DISM et de l'Office Deployment Tool. L'onglet Journal ouvre ces dossiers.
+**Où regarder.** Journal du dépôt : `logs\depot_AAAA-MM-JJ_HHMMSS.log` dans le dossier de l'outil. Journal d'une session sur un PC client : `C:\ProgramData\OffPatch\logs\session_AAAA-MM-JJ_HHMMSS.log` (`%LOCALAPPDATA%\OffPatch\logs\` pour une commande lancée sans droits d'administrateur), avec à côté un dossier du même nom qui contient les journaux de DISM et de l'Office Deployment Tool. L'onglet Journal ouvre ces dossiers.
 
 **Avertissement de sécurité de Windows au lancement.** L'archive n'a pas été débloquée avant l'extraction (voir « Mise en place »). Accepter une fois : OffPatch retire ensuite la marque de tous ses fichiers.
 

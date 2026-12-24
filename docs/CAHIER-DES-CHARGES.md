@@ -1,6 +1,6 @@
 # OffPatch : cahier des charges
 
-Version 1.44 du 3 décembre 2026.
+Version 1.45 du 24 décembre 2026.
 
 ## 1. Contexte
 
@@ -43,6 +43,7 @@ Tout le reste est détecté puis refusé avec un message clair, sans rien instal
 | Code catégorie | Contenu | Cibles | Source |
 |---|---|---|---|
 | `windows-checkpoint` | Cumulatives « checkpoint » prérequises | Windows 11 | Microsoft Update Catalog |
+| `windows-bridge` | Cumulative relais : minimum exigé par Microsoft avant les cumulatives récentes (R-20) | Windows 11 | Élément épinglé (`config/pinned-items.json`) |
 | `windows-ssu` | Mise à jour autonome de la pile de maintenance (SSU), prérequise sur les images anciennes | Windows 10 | Élément épinglé (`config/pinned-items.json`) |
 | `windows-lcu` | Dernière cumulative Windows | Toutes | Microsoft Update Catalog |
 | `windows-ekb` | Enablement package 26H2 | Windows 11 24H2 et 25H2 | Élément épinglé (`config/pinned-items.json`) : lien direct Microsoft, l'enablement package n'est pas indexé au catalogue (R-03) |
@@ -142,7 +143,7 @@ OffPatch/
 
 Chaque fichier Windows, .NET ou Defender est rangé seul dans un dossier nommé par son SHA-256, sous son nom d'origine. Un fichier partagé par plusieurs éléments du manifeste (par exemple une cumulative checkpoint jointe à chaque cumulative) n'est stocké qu'une fois. Le dossier ne contient jamais d'autre fichier : DISM cherche les checkpoints dans le dossier du paquet qu'on lui passe et traite toutes les cumulatives qu'il y trouve (R-02).
 
-Sur le PC client, l'outil écrit uniquement dans `C:\ProgramData\OffPatch\` : `state.json`, `resume.ps1`, `temp\` (XML Office générés) et `logs\`. Tout est nettoyé en fin de session, sauf les journaux.
+Sur le PC client, l'outil écrit uniquement dans `C:\ProgramData\OffPatch\` : `state.json`, `resume.ps1`, `temp\` (XML Office générés) et `logs\`. Tout est nettoyé en fin de session, sauf les journaux. Ce dossier est réservé aux administrateurs (11) : lancé sans élévation (`Plan`, `Report` en ligne de commande), l'outil écrit ses journaux dans `%LOCALAPPDATA%\OffPatch\logs\`.
 
 ## 6. Configuration
 
@@ -228,7 +229,7 @@ Pour chaque cible et chaque catégorie : les recherches à envoyer au catalogue,
         "includeTitlePattern": "^\\d{4}-\\d{2} Cumulative Update for Windows 11, version (24H2|25H2|26H2) for x64-based Systems \\(KB\\d+\\) \\(\\d+\\.\\d+\\)$",
         "excludeTitlePattern": "Preview|Dynamic|Hotpatch|Server|\\.NET|26H1|arm64",
         "pick": "highestUbr",
-        "prerequisites": ["windows-checkpoint"],
+        "prerequisites": ["windows-checkpoint", "windows-bridge"],
         "runsAfter": []
       }
     ]
@@ -252,7 +253,7 @@ Pour chaque cible et chaque catégorie : les recherches à envoyer au catalogue,
 
 Quand Microsoft change la formulation d'un titre, on corrige ce fichier sans toucher au code.
 
-Une entrée peut porter les champs de dépendance `prerequisites` et `runsAfter` décrits en 8.3 ; l'outil les recopie dans les éléments du manifeste. Exemples : la cumulative Windows 11 a pour prérequis la catégorie `windows-checkpoint`, la cumulative Windows 10 la catégorie `windows-ssu` ; les définitions Defender (`defender`) s'exécutent après `defender-platform` (`runsAfter`). Pour `defender-platform`, le motif d'inclusion n'accepte que « Current Channel (Broad) » et le motif d'exclusion écarte `Preview|Staged|Beta` (R-06).
+Une entrée peut porter les champs de dépendance `prerequisites` et `runsAfter` décrits en 8.3 ; l'outil les recopie dans les éléments du manifeste. Exemples : la cumulative Windows 11 a pour prérequis les catégories `windows-checkpoint` et `windows-bridge`, la cumulative Windows 10 la catégorie `windows-ssu` ; les définitions Defender (`defender`) s'exécutent après `defender-platform` (`runsAfter`). Pour `defender-platform`, le motif d'inclusion n'accepte que « Current Channel (Broad) » et le motif d'exclusion écarte `Preview|Staged|Beta` (R-06).
 
 ### 6.3 Office
 
@@ -332,8 +333,9 @@ Champ facultatif `enabled` d'une source (booléen, absent vaut `true`) : une sou
 
 - Un élément épinglé est téléchargé une fois, puis vérifié : domaine autorisé (`allowedDomains`), SHA-1 égal à la valeur de la configuration et à l'empreinte du nom de fichier, signature Authenticode valide au nom de Microsoft. Un échec de vérification écarte le fichier.
 - Il n'est jamais purgé (7.3).
+- Cumulative relais (R-20) : KB5124010, indexée au catalogue mais épinglée parce que la purge et la recherche sur trois mois la feraient disparaître. Deux éléments par architecture pour un même fichier, téléchargé et stocké une seule fois : 24H2 et 25H2 sous l'UBR 4349, 26H2 sous l'UBR 9550.
 - Le lien est mis à jour à la main, une fois par an, à la sortie d'une nouvelle version de Windows.
-- `appliesToBaseBuilds` : builds de base sur lesquelles l'élément s'applique. Champs facultatifs selon la catégorie : `minUbr`, UBR minimal du PC exigé par Microsoft avant l'installation ; `applyBelowUbr`, l'élément n'est utile que si l'UBR du PC est inférieur à cette valeur (SSU autonome des images anciennes) ; `resultingBuild`, build de base obtenue après installation et redémarrage ; `prerequisites` et `runsAfter`, dépendances bloquantes et dépendances d'ordre (8.3).
+- `appliesToBaseBuilds` : builds de base sur lesquelles l'élément s'applique. Champs facultatifs selon la catégorie : `minUbr`, UBR minimal du PC exigé par Microsoft avant l'installation ; `applyBelowUbr`, l'élément n'est utile que si l'UBR du PC est inférieur à cette valeur (SSU autonome des images anciennes, cumulative relais) ; `resultingUbr`, UBR obtenu (cumulative relais, obligatoire avec `applyBelowUbr`) ; `resultingBuild`, build de base obtenue après installation et redémarrage ; `prerequisites` et `runsAfter`, dépendances bloquantes et dépendances d'ordre (8.3).
 
 ## 7. Face Dépôt
 
@@ -512,6 +514,7 @@ Méthodes de détection, établies en R-09. La famille (Windows 10 ou 11) se lit
 
 - Cumulative Windows : non applicable si la build courante ne figure pas dans `baseBuilds`. Sinon, à jour si l'UBR courant est supérieur ou égal à `resultingUbr`, à installer dans le cas contraire.
 - Checkpoint : présente si la build courante est une build de base de la branche (26100, 26200 ou 26300) et que l'UBR courant est supérieur ou égal à l'UBR de la checkpoint (`resultingUbr`, tiré de `checkpointUbr`, 6.2 ; 1742 pour KB5043080).
+- Cumulative relais (élément épinglé, 6.4) : à installer si la build courante figure dans `baseBuilds` et que l'UBR courant est inférieur à `applyBelowUbr`, non applicable sinon. Si le PC en a besoin et qu'elle manque au manifeste, elle est `MissingFromDepot` et la cumulative passe en `SkippedPrerequisite` : elle n'est pas lancée sous le minimum exigé par Microsoft (R-20).
 - SSU autonome Windows 10 (élément épinglé, 6.4) : à installer si la build est 19045 et que l'UBR courant est inférieur à `applyBelowUbr` (3271 pour KB5031539, prérequis des images sans KB5028244), non applicable sinon. Une réinstallation est sans effet : l'état se juge sur l'UBR, pas sur le code retour (R-02).
 - Enablement package (élément épinglé, 6.4) : non applicable si la build courante ne figure pas dans `appliesToBaseBuilds` (déjà en 26300, ou autre branche) ou si l'option est désactivée ; à installer sinon. Prérequis : UBR du PC supérieur ou égal à `minUbr` (voir les règles de prérequis ci-dessous).
 - .NET : un élément à `baseBuilds` (Windows 11, une cumulative par version) ne s'applique qu'aux builds qu'il cite, sinon `NotApplicable` ; aucun élément pour la build du PC : `MissingFromDepot`. à jour si la liste des paquets DISM contient un paquet de même nom que `package.name`, à l'état `Installed`, de version supérieure ou égale à `package.version` ; à installer sinon. Sous Windows 10, le fichier est choisi d'après la valeur `Release` de `HKLM:\SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full` (`netRelease`). `Get-HotFix` ne sert qu'au diagnostic : une cumulative plus récente fait disparaître le KB du dépôt de sa liste (R-05).
@@ -522,13 +525,13 @@ Méthodes de détection, établies en R-09. La famille (Windows 10 ou 11) se lit
 Le plan est la liste ordonnée des étapes, avec les points de redémarrage. Ordre par défaut :
 
 1. Plateforme Defender, puis définitions Defender (pas de redémarrage). La plateforme est une dépendance d'ordre des définitions : si elle échoue, les définitions sont tentées quand même.
-2. SSU autonome Windows 10 si nécessaire, checkpoints, puis cumulative Windows, puis redémarrage.
+2. SSU autonome Windows 10 si nécessaire, checkpoints ; cumulative relais si nécessaire, puis redémarrage ; cumulative Windows, puis redémarrage.
 3. Enablement package 26H2 si l'option est active et que l'UBR du PC, après le redémarrage de l'étape 2, est supérieur ou égal à `minUbr` ; puis redémarrage.
 4. Cumulative .NET, redémarrage si demandé. Le paquet .NET est le même fichier pour 24H2, 25H2 et 26H2 (R-05) : il ne dépend pas de l'enablement package.
 5. Office : mise à jour de l'Office Click-to-Run déjà installé, depuis la source de son canal.
 6. Contrôle final : nouvelle détection et rapport.
 
-Regroupement des redémarrages (R-02, R-03) : les checkpoints et la cumulative s'enchaînent dans la même étape, avant un seul redémarrage. L'enablement package reste installé après le redémarrage de la cumulative : son regroupement avec elle n'est pas prouvé (essai à mener sur intervention réelle, `RECHERCHE.md`).
+Regroupement des redémarrages (R-02, R-03) : les checkpoints et la cumulative s'enchaînent dans la même étape, avant un seul redémarrage. La cumulative relais fait exception : elle est suivie de son propre redémarrage, pour être réellement appliquée avant la cumulative qui l'exige (R-20). L'enablement package reste installé après le redémarrage de la cumulative : son regroupement avec elle n'est pas prouvé (essai à mener sur intervention réelle, `RECHERCHE.md`).
 
 Règles de dépendance. Deux types, déclarés dans le manifeste (7.2) et dans `pinned-items.json` (6.4) :
 
@@ -550,7 +553,7 @@ Règles de prérequis :
 - Juste avant chaque étape, revérification du SHA-256 des seuls fichiers utilisés par l'étape, par rapport au manifeste. Côté client, pas de contrôle Authenticode : l'authenticité a été établie au téléchargement (R-10).
 - Jugement d'une étape (R-14). Le code retour seul ne suffit pas : un paquet non applicable sort en 0, avec le même message qu'une installation réussie, et 0x800f081e n'apparaît que dans le journal DISM.
   - Autre opération de maintenance en cours : code 1618 ou 0x80070652 (`ERROR_INSTALL_ALREADY_RUNNING`, seul code documenté pour ce cas) : attente de 5 minutes, puis une seule nouvelle tentative, notée dans le journal ; le résultat est ensuite jugé comme ci-dessous. Mesuré entre deux DISM : le second attend la fin du premier au lieu d'échouer (R-14).
-  - Code autre que 0 ou 3010 : `Error`, avec le code dans le journal et le rapport (exemples mesurés : 3, chemin introuvable ; 0xCA00A009, .msu altéré).
+  - Code autre que 0 ou 3010 : `Error`, avec le code dans le journal et le rapport (exemples mesurés : 3, chemin introuvable ; 0xCA00A009, .msu altéré). Pour 0x800f081f (fichiers du magasin de composants manquants ou endommagés, problème connu de Microsoft sur Windows 11), le motif donne en plus la réparation documentée par Microsoft (R-20).
   - Code 0 ou 3010 : vérification en deux temps pour les cumulatives, l'enablement package et .NET.
     1. Juste après DISM, liste DISM (`/Get-Packages`) : le paquet doit être à l'état `Install Pending` ou `Installed`. Repérage : cumulative par la version `<build>.<resultingUbr>` de `Package_for_RollupFix` (la build y vaut 26100 même sur 25H2 et 26H2, R-02) ; enablement package par son numéro de KB ; .NET par la version du paquet lue dans le .msu (7.2).
     2. Après le redémarrage, pour les cumulatives et l'enablement package : UBR du PC supérieur ou égal à `resultingUbr` (pour l'enablement package, build égale à `resultingBuild`). Sinon : `Error` « non appliquée après redémarrage (retour arrière probable) ».
@@ -650,7 +653,7 @@ Règles de comportement :
 ## 10. Journalisation
 
 - Face Dépôt : `logs/depot_AAAA-MM-JJ_HHMMSS.log` dans la racine de l'outil.
-- Face Installation : `C:\ProgramData\OffPatch\logs\session_AAAA-MM-JJ_HHMMSS.log`, avec une copie à côté du rapport.
+- Face Installation : `C:\ProgramData\OffPatch\logs\session_AAAA-MM-JJ_HHMMSS.log`, avec une copie à côté du rapport ; sans élévation, `%LOCALAPPDATA%\OffPatch\logs\` (11).
 - Format d'une ligne : `2026-10-14 09:12:03 [INFO] message`. Niveaux : DEBUG, INFO, WARN, ERROR. Le niveau minimal est réglé dans `settings.json`.
 - Les journaux propres à DISM et à l'ODT sont rangés dans un sous-dossier de la session.
 
@@ -660,6 +663,7 @@ Règles de comportement :
 - Authenticité vérifiée côté dépôt, en ligne, au téléchargement : `Status` = `Valid`, signataire de l'organisation Microsoft Corporation, chaîne jusqu'à une racine dont l'empreinte figure dans `integrity.trustedRootThumbprints` (racine inconnue : téléchargement refusé avec un message explicite) ; un certificat expiré mais horodaté reste valide, sans contrôle de date d'expiration (7.1, R-10).
 - SHA-256 calculé au téléchargement et stocké dans le manifeste, y compris pour chaque fichier d'une source Office. Côté client : revérification du SHA-256 seulement, sur les fichiers utilisés, juste avant l'étape ; toute la source Office avant `setup.exe /configure` (8.4, 8.5).
 - Aucune clé de produit : OffPatch n'installe ni n'active aucun produit (3.3). Par précaution, `Write-OpLog` masque toute chaîne de forme de clé dans les journaux d'OffPatch.
+- `C:\ProgramData\OffPatch\` porte `resume.ps1` et `state.json`, relus avec les privilèges les plus élevés : contrôle total aux Administrateurs et à Système seulement, lecture aux Utilisateurs, propriétaire Administrateurs, héritage coupé. Contrôle à l'ouverture de chaque session élevée ; un dossier qui ne respecte pas ces droits, ou un lien, est renommé en `OffPatch.ancien_<horodatage>` (rien n'est supprimé, avertissement au journal) et remplacé par un dossier neuf ; en cas d'échec, l'opération s'arrête (R-20). Limite : `resume.ps1` lance l'outil depuis le support, qu'exFAT ne protège par aucun droit.
 - Aucune élévation persistante : la tâche planifiée disparaît en fin de session.
 - Écriture atomique du manifeste et de `state.json`.
 
@@ -671,7 +675,7 @@ Tests de planification (`tests/Unit/Planner/`) : chaque cas associe une fixture 
 
 | Cas | État du PC | Plan attendu (principe) |
 |---|---|---|
-| P1 | Windows 11 24H2, 26100.1742 | Cumulative du dépôt, redémarrage ; enablement package si l'UBR projeté atteint `minUbr`, sinon « Ignorée (prérequis) » |
+| P1 | Windows 11 24H2, 26100.1742 | Cumulative relais, redémarrage ; cumulative du dépôt, redémarrage ; enablement package si l'UBR projeté atteint `minUbr`, sinon « Ignorée (prérequis) » |
 | P2 | Windows 11 25H2, 26200.9457, cumulative d'octobre au dépôt | Cumulative d'octobre, redémarrage, puis enablement package (UBR projeté ≥ `minUbr`), redémarrage |
 | P3 | Windows 11 25H2, 26200.9550 | Cumulative à jour si celle du dépôt n'est pas plus récente ; enablement package installable d'emblée (UBR réel ≥ `minUbr`), redémarrage |
 | P4 | Windows 11 26H2 à jour | Aucune étape Windows ; enablement package non applicable |
@@ -684,6 +688,9 @@ Tests de planification (`tests/Unit/Planner/`) : chaque cas associe une fixture 
 | P11 | Aucun Office, ou Office MSI | Office `NotApplicable`, motif « aucun Office Click-to-Run » ; aucun appel à l'ODT |
 | P12 | Office LTSC 2024 (canal PerpetualVL2024) plus ancien que la source `perpetualvl2024` du dépôt | Mise à jour depuis la source `perpetualvl2024`, en dernière étape du plan |
 | P13 | Office 2019 en boîte (HomeStudent2019Retail, canal Current) | Office `NotApplicable`, « Office 2016/2019 : fin de support Microsoft (octobre 2025) », recommandation au rapport ; la source `current` n'est pas utilisée bien que le canal corresponde |
+| P14 | Windows 11 24H2, 26100.1742, cumulative relais absente du dépôt | Relais `MissingFromDepot` ; cumulative et enablement package « Ignorée (prérequis) » |
+| P15 | Windows 11 26H2 sous l'UBR minimal | Relais propre à la 26H2, redémarrage, cumulative, redémarrage |
+| P16 | Windows 11 25H2, 26200.4349 (minimum exact) | Relais non applicable, cumulative directe |
 
 Tests réels, selon deux moyens :
 
@@ -711,7 +718,8 @@ Matrice de traçabilité (bilan de phase 0) : une ligne par catégorie. Une case
 | `defender` | Toutes | Lien Microsoft (go.microsoft.com, R-06), `settings.json` (`downloadPages.defenderDefinitions`) | Defender actif ou passif ; `AntivirusSignatureVersion` ≥ `FileVersion` ; désactivé : `NotApplicable` | `runsAfter` : `defender-platform` | Étape 1, après la plateforme | `r06-defender`, `r10-integrity`, `catalog-contract` ; T1, T6 ; P7 |
 | `windows-ssu` | `win10-x64` | Élément épinglé (KB5031539) | Build 19045 et UBR < `applyBelowUbr` (3271) | Prérequis bloquant de `windows-lcu` sur image ancienne | Étape 2, avant la cumulative | P5 ; `depot-x64` (liens directs), `r14-dism` (non applicable sur Windows 11) ; T4 |
 | `windows-checkpoint` | `win11-x64`, `win11-arm64` | Catalogue, jointe à l'entrée de la cumulative (R-02) | Build de base de la branche et UBR ≥ UBR de la checkpoint (1742) | Prérequis bloquant de `windows-lcu` | Étape 2, avant la cumulative (même dossier pour DISM) | P1 ; `r02-arm64`, `depot-x64` ; T1, T2 ; R-02 ouvert |
-| `windows-lcu` | Toutes | Catalogue, `catalog-queries.json`, UBR le plus élevé (R-01) ; Windows 10 : release-information | Build dans `baseBuilds` et UBR ≥ `resultingUbr` ; après DISM : liste DISM, puis UBR après redémarrage (8.4) | `prerequisites` : `windows-checkpoint` (Windows 11), `windows-ssu` (Windows 10 ancien) | Étape 2, puis redémarrage | P1 à P5 ; `depot-x64`, `r02-arm64` ; T1 à T4 |
+| `windows-bridge` | `win11-x64`, `win11-arm64` | Élément épinglé (KB5124010) | Build dans `baseBuilds` et UBR < `applyBelowUbr` (4349 en 24H2 et 25H2, 9550 en 26H2) | `prerequisites` : `windows-checkpoint` ; prérequis bloquant de `windows-lcu` | Étape 2, avant la cumulative, suivie d'un redémarrage | P1, P14 à P16 ; `r14-dism` (installation du même paquet) ; enchaînement réel non essayé |
+| `windows-lcu` | Toutes | Catalogue, `catalog-queries.json`, UBR le plus élevé (R-01) ; Windows 10 : release-information | Build dans `baseBuilds` et UBR ≥ `resultingUbr` ; après DISM : liste DISM, puis UBR après redémarrage (8.4) | `prerequisites` : `windows-checkpoint` et `windows-bridge` (Windows 11), `windows-ssu` (Windows 10 ancien) | Étape 2, puis redémarrage | P1 à P5 ; `depot-x64`, `r02-arm64` ; T1 à T4 |
 | `windows-ekb` | Windows 11 24H2 et 25H2 | Élément épinglé (KB5121794) | Build dans `appliesToBaseBuilds`, option active ; après redémarrage : build `resultingBuild` | Prérequis `minUbr` (9550, contrôlé par OffPatch seul) ; `runsAfter` : `windows-lcu` | Étape 3, après le redémarrage de la cumulative | P1 à P4, P6 ; `r02-arm64` (R-03), `r14-dism` ; T2 ; regroupement à valider sur intervention réelle |
 | `dotnet` | Toutes | Catalogue, `catalog-queries.json` (R-05) | Version du paquet lue dans le .msu, comparée à la liste DISM ; Windows 10 : fichier choisi par `Release` | Aucune | Étape 4 | `msu-inspect`, `r14-dism` ; T1, T4 ; P8 |
 | `office-source` | Toutes (mise à jour d'un Office Click-to-Run déjà installé) | ODT `/download`, une source par canal (`config/office/sources.json`) ; page de l'ODT, `settings.json` (`downloadPages.officeDeploymentToolPage`) | Registre Click-to-Run : canal (`CDNBaseUrl`) qui désigne la source, produits et langues ; version de `WINWORD.EXE` ; langues comparées à la source ; aucun Office Click-to-Run, Office 2016/2019 (fin de support, `endOfSupport.productIdPattern`) ou canal absent : `NotApplicable` | Aucune | Étape 5, dernière | `r07-office`, `r08-office`, `r10-integrity`, `office-update-scope` ; T1, T2, T6 ; P9 à P13 |
@@ -783,3 +791,4 @@ Matrice de traçabilité (bilan de phase 0) : une ligne par catégorie. Une case
 - 1.42 (22 octobre 2026) : copie sur le support (7.4, étape 6) : manifeste filtré avec la date du dépôt d'origine, écrit seulement après des copies réussies ; dossiers du dépôt que le support ne doit plus porter supprimés (choix de David du 22 octobre 2026) ; lecteur portant des dossiers `app`, `config`, `tools` ou `depot` étrangers à OffPatch refusé (précision de sécurité, validée par David le 22 octobre 2026) ; annulation entre deux dossiers. Action CLI `Support`.
 - 1.43 (24 octobre 2026) : matrice des tests réels (12) complétée d'une colonne « Résultat » ; critère d'acceptation (13) : T2 (partie Windows), T3, T5, T7 et T8 réussis, T1, T4, T6 et la partie Office de T2 validés après la v1 sur intervention réelle (pas de PC adapté chez David) ; `createRestorePointBeforeSession` livré à `false` (6.1, 8.2), le cas « protection active d'origine » n'ayant pas été vu sur un PC réel, comme le prévoyait déjà 13. Décisions de David du 24 octobre 2026.
 - 1.44 (3 décembre 2026) : `monthsToSearch` passe de 2 à 3 (6.2). Le 3 décembre 2026, aucune cumulative .NET pour Windows 10 22H2 en novembre et décembre pas encore publié : la cible `win10-x64` ne retenait aucun élément .NET (contrat en ligne en échec, R-01). Accord de David du 3 décembre 2026.
+- 1.45 (24 décembre 2026) : cumulative relais, catégorie `windows-bridge` (3.2, 6.2, 6.4, 8.3, 12), exigée par Microsoft avant les cumulatives de novembre et décembre 2026 ; droits de `C:\ProgramData\OffPatch` réservés aux administrateurs et journaux sans élévation dans `%LOCALAPPDATA%` (5, 10, 11) ; motif détaillé pour 0x800f081f (8.4). R-20. Corrections demandées par David le 24 décembre 2026, sans essai réel.

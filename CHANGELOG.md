@@ -2,6 +2,18 @@
 
 Les dates sont celles de la publication sur GitHub. Le détail session par session est dans [docs/TODO.md](docs/TODO.md), la référence fonctionnelle dans le [cahier des charges](docs/CAHIER-DES-CHARGES.md).
 
+## 1.1.2 (à publier)
+
+### Corrigé
+
+- Windows 11 : les cumulatives de novembre et décembre 2026 exigent une version minimale de Windows (mise à jour du 10 juin 2025 en 24H2 et 25H2, du 22 septembre 2026 en 26H2). Sur un PC plus ancien, OffPatch installe d'abord une cumulative relais (KB5124010), redémarre, puis installe la cumulative du mois. Si le relais manque au dépôt, la cumulative est ignorée avec son motif. **Mettre à jour le dépôt après l'installation de cette version** : environ 4,4 Go de plus en x64 et 4,1 Go en ARM64, une seule fois.
+- Erreur DISM 0x800f081f : le journal et le rapport indiquent la réparation proposée par Microsoft.
+
+### Sécurité
+
+- `C:\ProgramData\OffPatch` n'est plus modifiable que par les administrateurs. Un compte sans privilège pouvait créer ce dossier d'avance et remplacer le script de reprise, lancé avec les droits d'administrateur après un redémarrage. Un dossier existant aux droits trop larges est renommé en `OffPatch.ancien_<horodatage>`, sans rien supprimer. Terminer les sessions en cours avant de changer de version : une reprise en attente dans l'ancien dossier ne serait pas retrouvée.
+- Sans droits d'administrateur (`Plan` et `Report` en ligne de commande), les journaux vont dans `%LOCALAPPDATA%\OffPatch\logs\`.
+
 ## 1.1.1 (3 décembre 2026)
 
 ### Corrigé
