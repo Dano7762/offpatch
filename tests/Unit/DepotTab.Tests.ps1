@@ -14,7 +14,7 @@ BeforeAll {
     $repo = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
     $module = Join-Path $repo 'app\module\OffPatch'
     foreach ($file in @(Get-ChildItem -Path (Join-Path $module 'Private'), (Join-Path $module 'Public') -Filter '*.ps1')) { . $file.FullName }
-    foreach ($name in 'MainWindow', 'Background', 'Header', 'DepotTab') { . (Join-Path $repo "app\gui\$name.ps1") }
+    foreach ($name in 'MainWindow', 'Background', 'Header', 'DepotTab', 'LogTab') { . (Join-Path $repo "app\gui\$name.ps1") }
 
     function Initialize-TestTool([string]$Name) {
         $tool = Join-Path $TestDrive $Name
@@ -226,6 +226,19 @@ Describe 'Onglet Dépôt (fenêtre)' -Skip:$script:noSta {
         $entered.OfficeSources[1].Languages | Should -Be @('fr-fr', 'de-de')
         $entered.OfficeSources[0].Languages | Should -Be @('fr-fr', 'en-us')
         $c.BtnSaveSelection.IsEnabled | Should -BeTrue -Because 'la saisie des langues active l''enregistrement'
+    }
+
+    It 'le bilan de la mise à jour s''affiche dans l''onglet Journal' {
+        Mock Initialize-OpSession {}
+        Mock Invoke-OpDepotUpdate { [pscustomobject]@{ ErrorCount = 0 } }
+        Mock Format-OpDepotPlan { 'Nouveautés : 1' }
+        $OpQueue = New-Object 'System.Collections.Concurrent.ConcurrentQueue[object]'
+        $OpCancel = [System.Threading.CancellationToken]::None
+        (& $script:OpDepotUpdateScript -Root $TestDrive -ListOnly $false).ErrorCount | Should -Be 0
+        $m = $null
+        $OpQueue.TryDequeue([ref]$m) | Should -BeTrue
+        Add-OpJournalEntry -Controls $script:ui.Controls -Message $m
+        @($script:ui.Controls.LogList.Items)[-1] | Should -Be 'Nouveautés : 1'
     }
 
     It 'grise les commandes pendant un traitement, Annuler seulement s''il est annulable' {

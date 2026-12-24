@@ -182,7 +182,11 @@ function Register-OpBackgroundPump {
     $timer.Add_Tick({
             $context = $this.Tag
             $r = Receive-OpBackgroundTask -Task $context.Task
-            foreach ($m in $r.Messages) { if ($context.OnMessage) { & $context.OnMessage $m $context.Context } }
+            foreach ($m in $r.Messages) {
+                if (-not $context.OnMessage) { continue }
+                # Une erreur d'affichage remonterait à ShowDialog : la fenêtre se fermerait et couperait le traitement.
+                try { & $context.OnMessage $m $context.Context } catch { Write-Warning "Message non affiché : $($_.Exception.Message)" }
+            }
             if ($r.Completed) {
                 $this.Stop()
                 if ($context.OnCompleted) { & $context.OnCompleted $r $context.Context }

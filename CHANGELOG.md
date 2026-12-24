@@ -2,6 +2,12 @@
 
 Les dates sont celles de la publication sur GitHub. Le détail session par session est dans [docs/TODO.md](docs/TODO.md), la référence fonctionnelle dans le [cahier des charges](docs/CAHIER-DES-CHARGES.md).
 
+## 1.1.3 (à publier)
+
+### Corrigé
+
+- La fenêtre se fermait seule à la fin de « Vérifier les nouveautés » ou de « Mettre à jour le dépôt », au moment d'afficher le bilan. Le dépôt, lui, était complet : la mise à jour et la purge étaient déjà terminées. Une erreur d'affichage ne ferme plus la fenêtre pendant un traitement, et un arrêt sur erreur affiche désormais un message.
+
 ## 1.1.2 (24 décembre 2026)
 
 ### Corrigé

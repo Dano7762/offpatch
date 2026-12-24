@@ -129,4 +129,22 @@ Describe 'Register-OpBackgroundPump' -Skip:$script:noSta {
         @($script:pumpThreads | Select-Object -Unique) | Should -Be @([System.Threading.Thread]::CurrentThread.ManagedThreadId)
         $script:pumpResult.Output | Should -Be 'terminé'
     }
+
+    It 'une erreur d''affichage n''interrompt ni la boucle de la fenêtre ni les messages suivants' {
+        $script:pumpMessages = New-Object System.Collections.Generic.List[string]
+        $script:frame = New-Object System.Windows.Threading.DispatcherFrame
+        $t = Invoke-TestTask { foreach ($i in 1..2) { $OpQueue.Enqueue([pscustomobject]@{ Line = "ligne $i" }) } }
+        [void](Register-OpBackgroundPump -Task $t -IntervalMilliseconds 50 -OnMessage {
+                param($m)
+                if ($m.Line -eq 'ligne 1') { throw 'défaut simulé' }
+                $script:pumpMessages.Add($m.Line)
+            } -OnCompleted { $script:frame.Continue = $false })
+        $guard = New-Object System.Windows.Threading.DispatcherTimer
+        $guard.Interval = [timespan]::FromSeconds(30)
+        $guard.Add_Tick({ $script:frame.Continue = $false })
+        $guard.Start()
+        { [System.Windows.Threading.Dispatcher]::PushFrame($script:frame) } | Should -Not -Throw
+        $guard.Stop()
+        @($script:pumpMessages) | Should -Be @('ligne 2')
+    }
 }

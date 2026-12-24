@@ -14,7 +14,7 @@ $script:OpDepotUpdateScript = {
     param([string]$Root, [bool]$ListOnly)
     [void](Initialize-OpSession -Kind Depot -Queue $OpQueue -Root $Root)
     $r = Invoke-OpDepotUpdate -ListOnly:$ListOnly -Root $Root -CancellationToken $OpCancel -Confirm:$false
-    foreach ($line in Format-OpDepotPlan -Result $r) { $OpQueue.Enqueue([pscustomobject]@{ Line = [string]$line }) }
+    foreach ($line in Format-OpDepotPlan -Result $r) { $OpQueue.Enqueue([pscustomobject]@{ Level = 'INFO'; Message = [string]$line; Line = [string]$line }) }
     [pscustomobject]@{ ErrorCount = $r.ErrorCount }
 }
 

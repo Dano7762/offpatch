@@ -46,4 +46,11 @@ try {
     }
     exit 1
 }
-[void]$ui.Window.ShowDialog()
+try {
+    [void]$ui.Window.ShowDialog()
+} catch {
+    $cause = $_.Exception
+    while ($cause.InnerException) { $cause = $cause.InnerException }
+    [void][System.Windows.MessageBox]::Show("OffPatch s'est arrêté sur une erreur : $($cause.Message)", 'OffPatch', 'OK', 'Error')
+    exit 1
+}
